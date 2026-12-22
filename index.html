@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TAPNOVA — One Tap. More Connections. | NFC Tap Cards</title>
+<meta name="description" content="Physical NFC tap cards that open your Google reviews, Instagram, TikTok or Facebook with one tap of a phone. Programmed for you. No app, no monthly fees." />
+<meta property="og:title" content="TAPNOVA — One Tap. More Connections." />
+<meta property="og:description" content="NFC tap cards programmed with your link. More reviews, more followers, one tap at a time." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#07090E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TAPNOVA — single-file store
+   Edit CONFIG in the <script> below to wire up email + Stripe.
+   ============================================================ */
+:root{
+  --bg:#07090E; --bg2:#0B1528; --panel:#0D1117; --line:rgba(148,163,184,.16);
+  --text:#F8FAFC; --muted:#94A3B8; --dim:#64748B;
+  --cyan:#22D3EE; --cyan-dim:#0E7490; --glow:rgba(0,229,255,.25);
+  --pink:#FF3D9A; --amber:#FBBF24; --green:#34D399;
+  --head:"Space Grotesk","DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:14px; --rl:20px;
+  --wrap:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--head);font-weight:700;line-height:1.08;letter-spacing:-.02em}
+h1{font-size:clamp(2.3rem,6vw,3.9rem)}
+h2{font-size:clamp(1.7rem,3.6vw,2.6rem)}
+h3{font-size:clamp(1.15rem,2vw,1.4rem)}
+.wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 22px}
+.muted{color:var(--muted)}
+.dim{color:var(--dim)}
+.center{text-align:center}
+
+/* ---------- announcement ---------- */
+#announce{background:linear-gradient(90deg,#22D3EE 0%,#7C6CF5 48%,#FF3D9A 100%);color:#06111A;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:8px 16px}
+#announce a{text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:60;background:rgba(7,9,14,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.navbar{display:flex;align-items:center;gap:26px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:1.22rem;letter-spacing:.01em}
+.logo .mark{position:relative;display:grid;place-items:center;height:32px;width:32px;border-radius:9px;border:1px solid rgba(34,211,238,.4);background:var(--bg2);box-shadow:0 0 18px var(--glow)}
+.logo .mark i{display:block;height:11px;width:11px;border-radius:50%;background:var(--cyan);animation:pulse 2.2s ease-in-out infinite}
+.logo .mark:after{content:"";position:absolute;height:19px;width:19px;border-radius:50%;border:1px solid rgba(34,211,238,.45);animation:ring 2.2s ease-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.86)}}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.logo b{color:var(--cyan);font-weight:700}
+nav.links{display:flex;gap:4px;margin-left:8px}
+nav.links a{padding:8px 13px;border-radius:10px;font-size:.93rem;color:var(--muted);transition:.16s}
+nav.links a:hover,nav.links a.on{color:var(--text);background:rgba(148,163,184,.1)}
+.navright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.cartbtn{display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:11px;background:rgba(148,163,184,.06);font-size:.9rem;cursor:pointer;transition:.16s}
+.cartbtn:hover{border-color:rgba(34,211,238,.5)}
+.cartbtn .count{min-width:21px;height:21px;padding:0 6px;display:grid;place-items:center;border-radius:999px;background:var(--cyan);color:#04121A;font-size:.74rem;font-weight:700}
+.burger{display:none;padding:9px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer}
+@media(max-width:900px){nav.links{display:none}.burger{display:block}
+  nav.links.open{display:flex;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:#090C13;border-bottom:1px solid var(--line);padding:10px 16px 16px;gap:2px}}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 24px;border-radius:999px;font-weight:700;font-size:.95rem;border:1px solid transparent;cursor:pointer;transition:.18s;white-space:nowrap}
+.btn-primary{background:var(--text);color:#07090E}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(255,255,255,.14)}
+.btn-cyan{background:var(--cyan);color:#04121A}
+.btn-cyan:hover{transform:translateY(-1px);box-shadow:0 10px 32px rgba(34,211,238,.34)}
+.btn-ghost{border-color:var(--line);background:rgba(148,163,184,.06);color:var(--text)}
+.btn-ghost:hover{border-color:rgba(34,211,238,.5)}
+.btn-block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+/* ---------- pills / badges ---------- */
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid rgba(34,211,238,.32);background:rgba(34,211,238,.08);color:var(--cyan);font-size:.73rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
+.pill.pink{border-color:rgba(255,61,154,.35);background:rgba(255,61,154,.1);color:#FF7DBB}
+.pill.green{border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.1);color:var(--green)}
+.tag{display:inline-block;padding:3px 9px;border-radius:7px;font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.tag.best{background:rgba(34,211,238,.16);color:var(--cyan)}
+.tag.save{background:rgba(52,211,153,.14);color:var(--green)}
+.tag.new{background:rgba(255,61,154,.16);color:#FF7DBB}
+
+/* ---------- layout bits ---------- */
+section{padding:74px 0}
+section.tight{padding:48px 0}
+.eyebrow{font-size:.74rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+.lede{font-size:1.06rem;color:var(--muted);max-width:62ch}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:980px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}}
+@media(max-width:640px){.g4,.g2{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,rgba(148,163,184,.055),rgba(148,163,184,.02));border:1px solid var(--line);border-radius:var(--rl);padding:24px}
+.hr{height:1px;background:var(--line);border:0;margin:28px 0}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:92px 0 78px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-30% -10% auto;height:620px;background:radial-gradient(60% 55% at 22% 25%,rgba(34,211,238,.17),transparent 68%),radial-gradient(46% 48% at 82% 12%,rgba(255,61,154,.14),transparent 70%);pointer-events:none}
+.hero .inner{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
+@media(max-width:940px){.hero .inner{grid-template-columns:1fr;gap:40px}}
+.hero h1 span{background:linear-gradient(92deg,var(--cyan),#8B7BF7 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.herocta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;font-size:.84rem;color:var(--muted)}
+.trust b{display:block;color:var(--text);font-family:var(--head)}
+
+/* ---------- NFC card art ---------- */
+.cardart{position:relative;aspect-ratio:1.6/1;border-radius:16px;display:grid;place-items:center;text-align:center;padding:16px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 22px 50px rgba(0,0,0,.5)}
+.cardart.sq{aspect-ratio:1/1}
+.cardart .ct{position:relative;z-index:2}
+.cardart .k{font-family:var(--head);font-weight:700;letter-spacing:-.01em;line-height:1.15;font-size:clamp(.95rem,2.4vw,1.35rem)}
+.cardart .s{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;opacity:.78;margin-top:8px}
+.cardart .stars{font-size:1.1rem;letter-spacing:3px;color:#FBBF24;margin-bottom:9px}
+.cardart:after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,255,255,.17),transparent 42%)}
+.art-google{background:linear-gradient(145deg,#10243F,#071626)}
+.art-instagram{background:linear-gradient(140deg,#4B2360,#A32A6B 52%,#E4603A)}
+.art-tiktok{background:linear-gradient(140deg,#0C1016,#111A22)}
+.art-facebook{background:linear-gradient(145deg,#12284C,#0A1A33)}
+.art-wallet{background:linear-gradient(145deg,#0C1017,#141B25)}
+.herocard{max-width:360px;margin-left:auto;transform:rotate(-4deg)}
+@media(max-width:940px){.herocard{margin:0 auto;transform:none}}
+
+/* ---------- product cards ---------- */
+.pcard{display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(148,163,184,.055),rgba(148,163,184,.015));border:1px solid var(--line);border-radius:var(--rl);overflow:hidden;transition:.2s}
+.pcard:hover{border-color:rgba(34,211,238,.45);transform:translateY(-3px)}
+.pcard .top{padding:22px 22px 0}
+.pcard .body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+.pcard h3{margin-bottom:8px}
+.pcard p{font-size:.9rem;color:var(--muted);flex:1}
+.price{font-family:var(--head);font-weight:700;font-size:1.5rem;margin-top:16px}
+.price small{font-size:.8rem;font-weight:500;color:var(--muted);font-family:var(--body)}
+.peach{font-size:.82rem;color:var(--green);margin-top:3px}
+
+/* ---------- product detail ---------- */
+.pdp{display:grid;grid-template-columns:1fr 1fr;gap:46px;align-items:start}
+@media(max-width:940px){.pdp{grid-template-columns:1fr;gap:30px}}
+.pdp .sticky{position:sticky;top:92px}
+@media(max-width:940px){.pdp .sticky{position:static}}
+.opts{margin-top:26px}
+.optlabel{font-size:.73rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:11px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 16px;border:1px solid var(--line);border-radius:var(--r);background:rgba(148,163,184,.04);cursor:pointer;margin-bottom:9px;transition:.15s}
+.opt:hover{border-color:rgba(34,211,238,.4)}
+.opt.sel{border-color:var(--cyan);background:rgba(34,211,238,.08);box-shadow:0 0 0 1px rgba(34,211,238,.25)}
+.opt .nm{font-weight:700;font-size:.95rem}
+.opt .ds{font-size:.8rem;color:var(--muted)}
+.opt .pr{margin-left:auto;text-align:right;font-weight:700;white-space:nowrap}
+.opt .pr small{display:block;font-weight:500;font-size:.73rem;color:var(--green)}
+.qtygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+@media(max-width:520px){.qtygrid{grid-template-columns:repeat(2,1fr)}}
+.qbtn{position:relative;padding:14px 10px;border:1px solid var(--line);border-radius:var(--r);background:rgba(148,163,184,.04);cursor:pointer;text-align:center;transition:.15s}
+.qbtn:hover{border-color:rgba(34,211,238,.4)}
+.qbtn.sel{border-color:var(--cyan);background:rgba(34,211,238,.08);box-shadow:0 0 0 1px rgba(34,211,238,.25)}
+.qbtn .q{font-family:var(--head);font-weight:700;font-size:1rem}
+.qbtn .t{font-size:.88rem;margin-top:3px}
+.qbtn .e{font-size:.74rem;color:var(--muted)}
+.qbtn .sv{font-size:.7rem;color:var(--green);margin-top:3px;font-weight:700}
+.qbtn .rib{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:.6rem;letter-spacing:.09em;font-weight:700;text-transform:uppercase;background:var(--cyan);color:#04121A;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:rgba(148,163,184,.05);outline:none;transition:.15s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.13)}
+.field .hint{font-size:.76rem;color:var(--dim);margin-top:5px}
+.feats{list-style:none;margin:18px 0 0}
+.feats li{position:relative;padding-left:26px;font-size:.92rem;color:var(--muted);margin-bottom:9px}
+.feats li:before{content:"";position:absolute;left:0;top:.52em;height:7px;width:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 9px var(--glow)}
+.totalbar{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 12px}
+.totalbar .lg{font-family:var(--head);font-weight:700;font-size:1.8rem}
+.assure{display:flex;gap:18px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:14px}
+
+/* ---------- price table ---------- */
+.ptable{width:100%;border-collapse:collapse;margin-top:16px;font-size:.9rem}
+.ptable th,.ptable td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}
+.ptable th{font-size:.72rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.ptable td b{font-family:var(--head)}
+.ptable td span{display:block;font-size:.76rem;color:var(--muted)}
+.ptable tr:last-child td{border-bottom:0}
+
+/* ---------- steps ---------- */
+.step{position:relative;padding-top:8px}
+.step .n{font-family:var(--head);font-size:2.6rem;font-weight:700;color:rgba(34,211,238,.22);line-height:1}
+.step h3{margin:6px 0 7px}
+.step p{font-size:.93rem;color:var(--muted)}
+
+/* ---------- cart / drawer ---------- */
+.lineitem{display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-bottom:1px solid var(--line)}
+.lineitem .thumb{width:84px;flex:0 0 84px}
+.lineitem .meta{flex:1;min-width:0}
+.lineitem .meta h4{font-family:var(--head);font-size:1rem;margin-bottom:3px}
+.lineitem .meta .sub{font-size:.82rem;color:var(--muted)}
+.lineitem .meta .lnk{font-size:.78rem;color:var(--dim);word-break:break-all;margin-top:5px}
+.lineitem .rt{text-align:right;white-space:nowrap}
+.lineitem .rt b{font-family:var(--head)}
+.rmv{background:none;border:0;color:var(--dim);font-size:.8rem;cursor:pointer;text-decoration:underline;margin-top:6px}
+.rmv:hover{color:var(--pink)}
+.sumrow{display:flex;justify-content:space-between;padding:8px 0;font-size:.94rem}
+.sumrow.tot{font-family:var(--head);font-weight:700;font-size:1.3rem;padding-top:16px;margin-top:8px;border-top:1px solid var(--line)}
+
+/* ---------- faq ---------- */
+details{border:1px solid var(--line);border-radius:var(--r);padding:0;margin-bottom:11px;background:rgba(148,163,184,.03);overflow:hidden}
+details summary{padding:17px 20px;cursor:pointer;font-weight:700;font-family:var(--head);list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details summary:after{content:"+";color:var(--cyan);font-size:1.3rem;line-height:1}
+details[open] summary:after{content:"–"}
+details .ans{padding:0 20px 18px;color:var(--muted);font-size:.93rem}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:52px 0 36px;margin-top:40px;background:#060810}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:34px}
+@media(max-width:860px){.fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.fgrid{grid-template-columns:1fr}}
+footer h5{font-family:var(--head);font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+footer ul{list-style:none}
+footer li{margin-bottom:9px}
+footer a{font-size:.9rem;color:var(--muted)}
+footer a:hover{color:var(--cyan)}
+.fbot{margin-top:38px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--dim)}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120%);z-index:200;background:#0E1520;border:1px solid rgba(34,211,238,.45);box-shadow:0 16px 44px rgba(0,0,0,.6);border-radius:13px;padding:13px 20px;font-size:.9rem;font-weight:700;transition:transform .32s cubic-bezier(.2,.9,.3,1.2)}
+#toast.show{transform:translate(-50%,0)}
+
+.notice{border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.07);border-radius:var(--r);padding:16px 18px;font-size:.88rem;color:#FDE68A}
+.okbox{border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.07);border-radius:var(--r);padding:18px 20px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:300;background:var(--cyan);color:#04121A;padding:10px 16px;border-radius:9px}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+
+<div id="announce">🎉 December offer — free shipping on every order of 2 or more cards. <a href="#/shop">Shop tap cards</a></div>
+
+<header>
+  <div class="wrap navbar">
+    <a href="#/" class="logo"><span class="mark"><i></i></span><span><b>TAP</b>NOVA</span></a>
+    <nav class="links" id="nav">
+      <a href="#/shop">Shop all</a>
+      <a href="#/p/google">Google reviews</a>
+      <a href="#/p/instagram">Instagram</a>
+      <a href="#/p/tiktok">TikTok</a>
+      <a href="#/p/facebook">Facebook</a>
+      <a href="#/how-it-works">How it works</a>
+      <a href="#/faq">FAQ</a>
+    </nav>
+    <div class="navright">
+      <button class="cartbtn" onclick="location.hash='#/cart'">Cart <span class="count" id="cartCount">0</span></button>
+      <button class="burger" onclick="document.getElementById('nav').classList.toggle('open')" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a href="#/" class="logo" style="margin-bottom:14px"><span class="mark"><i></i></span><span><b>TAP</b>NOVA</span></a>
+        <p class="muted" style="font-size:.9rem;max-width:34ch">NFC tap cards programmed with your link. More reviews, more followers — one tap at a time.</p>
+        <p class="muted" style="font-size:.88rem;margin-top:14px"><a href="mailto:thebusinessconnection19@gmail.com">thebusinessconnection19@gmail.com</a></p>
+      </div>
+      <div>
+        <h5>Shop</h5>
+        <ul>
+          <li><a href="#/p/google">Google review cards</a></li>
+          <li><a href="#/p/instagram">Instagram cards</a></li>
+          <li><a href="#/p/tiktok">TikTok cards</a></li>
+          <li><a href="#/p/facebook">Facebook cards</a></li>
+          <li><a href="#/shop">All products</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Help</h5>
+        <ul>
+          <li><a href="#/how-it-works">How it works</a></li>
+          <li><a href="#/faq">FAQ</a></li>
+          <li><a href="#/track">Track my order</a></li>
+          <li><a href="#/contact">Contact us</a></li>
+          <li><a href="#/bulk">Bulk pricing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Policies</h5>
+        <ul>
+          <li><a href="#/policy/shipping">Shipping</a></li>
+          <li><a href="#/policy/returns">Returns</a></li>
+          <li><a href="#/policy/privacy">Privacy</a></li>
+          <li><a href="#/policy/terms">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fbot">
+      <span>© <span id="yr"></span> TAPNOVA. All rights reserved.</span>
+      <span>Google, Instagram, TikTok and Facebook are trademarks of their respective owners. TAPNOVA is not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG — the only part you normally need to edit
+   ============================================================ */
+const CONFIG = {
+  email: "thebusinessconnection19@gmail.com",
+
+  // Paste a Formspree (or similar) endpoint to receive orders + messages by email.
+  // Leave "" and the site falls back to opening a pre-filled email instead.
+  formEndpoint: "",
+
+  // Optional: Stripe Payment Links, one per SKU. Key format: "<product>-<variant>-<qty>"
+  // e.g. "google-large-3": "https://buy.stripe.com/xxxxx"
+  // When every item in the cart has a link, a "Pay now" button appears.
+  stripeLinks: {},
+
+  freeShipThreshold: 2,     // free shipping at this many cards or more
+  singleShipFee: 3.95       // flat fee on single-card orders
+};
+
+/* ============================================================
+   PRICING  (updated Dec 2026 — unified by card size)
+   Each row: [quantity, pack price]
+   ============================================================ */
+const TIERS = {
+  wallet: [[1,14.95],[3,34.95],[5,49.95],[10,84.95],[25,174.95]],
+  counter:[[1,24.95],[2,44.95],[3,59.95],[5,89.95],[10,159.95],[25,349.95]],
+  large:  [[1,34.95],[2,59.95],[3,84.95],[5,129.95],[10,219.95],[25,474.95]]
+};
+const BADGES = { wallet:{5:"Most popular",25:"Best value"}, counter:{3:"Most popular",10:"Best value"}, large:{3:"Best seller",10:"Best value"} };
+
+const SIZES = {
+  wallet:  { name:"Wallet card",   dim:'3.5" × 2"', note:"Slim pocket size — hand it to people or leave a stack on the counter." },
+  counter: { name:"Counter card",  dim:'3" × 3"',   note:"Square counter card — sits by the register where everyone sees it." },
+  large:   { name:"Large display", dim:'4" × 4"',   note:"Biggest display card — easy to spot from across the room." }
+};
+
+const PRODUCTS = {
+  google: {
+    id:"google", art:"art-google", nameShort:"Google reviews",
+    name:"Google Review NFC Card",
+    heading:"More 5-star reviews, one tap at a time.",
+    eyebrow:"Google review tap cards",
+    blurb:"Make it effortless for happy customers to leave you a Google review. They tap their phone on the card and your review page opens instantly — no QR code, no app, no typing.",
+    short:"Customers tap the card and your Google review page opens instantly. The easiest way to turn a good visit into a 5-star review.",
+    field:{ label:"Your Google review link", ph:"https://g.page/r/..." , hint:"Found in your Google Business Profile under “Ask for reviews”. Not sure? Leave it blank and we’ll email you."},
+    bizLabel:"Business name",
+    sizes:["large","counter","wallet"],
+    designs:[
+      {id:"appreciate", name:"We’d Appreciate Your Review", desc:"Stars + “Tap your phone to review us”", art:"art-google", stars:true, k:"We’d Appreciate<br>Your Review!", s:"Tap your phone here"},
+      {id:"reviewus",  name:"Review Us On Google",         desc:"Clean, bold, high-contrast",       art:"art-google", stars:true, k:"Review Us<br>On Google", s:"Tap to rate your visit"},
+      {id:"thanks",    name:"Thanks For Visiting",          desc:"Friendly wording for cafés & salons", art:"art-wallet", stars:true, k:"Thanks For<br>Visiting!", s:"Tap to leave a review"}
+    ],
+    feats:["Opens your Google review page in one tap","No QR code and no app to download","Works on iPhone and Android","Programmed with your review link and tested before it ships","Reusable — update the link any time, free"]
+  },
+  instagram: {
+    id:"instagram", art:"art-instagram", nameShort:"Instagram",
+    name:"Instagram Tap Card",
+    heading:"Turn every visit into a new follower.",
+    eyebrow:"Instagram tap cards",
+    blurb:"One tap opens your Instagram profile. No searching for your handle, no typos, no lost followers — just a card on the counter doing the work for you.",
+    short:"One tap opens your Instagram profile. Turn walk-ins into followers without anyone having to search for your handle.",
+    field:{ label:"Your Instagram profile link", ph:"https://instagram.com/yourhandle", hint:"Or just type your @handle and we’ll build the link."},
+    bizLabel:"Business or display name",
+    sizes:["large","counter","wallet"],
+    designs:[
+      {id:"follow",  name:"Follow Us on Instagram", desc:"Signature gradient counter card", art:"art-instagram", k:"Follow Us<br>on Instagram", s:"Tap your phone here"},
+      {id:"taptofollow", name:"Tap to Follow Us",   desc:"Minimal dark wallet card",        art:"art-wallet",    k:"Tap to<br>Follow Us", s:"Instagram"}
+    ],
+    feats:["Opens your Instagram profile in one tap","No app needed on their phone","Works on iPhone and Android","Programmed with your profile link and tested","Change the profile it points to any time, free"]
+  },
+  tiktok: {
+    id:"tiktok", art:"art-tiktok", nameShort:"TikTok",
+    name:"TikTok Tap Card",
+    heading:"Your next superfan is one tap away.",
+    eyebrow:"TikTok tap cards",
+    blurb:"A sleek card that opens your TikTok profile the moment someone taps it. Perfect for shops, stands, events and anywhere people already have a phone in hand.",
+    short:"A tap opens your TikTok profile, so fans can follow you before they’ve even left the counter.",
+    field:{ label:"Your TikTok profile link", ph:"https://tiktok.com/@yourhandle", hint:"Or just type your @handle and we’ll build the link."},
+    bizLabel:"Business or creator name",
+    sizes:["counter","wallet"],
+    designs:[
+      {id:"counter", name:"Counter Card", desc:"Bold square card for the register", art:"art-tiktok", k:"Follow Us<br>on TikTok", s:"Tap your phone here"},
+      {id:"wallet",  name:"Wallet Card",  desc:"Slim pocket-size card",             art:"art-wallet", k:"Tap to<br>Follow", s:"TikTok"}
+    ],
+    feats:["Opens your TikTok profile in one tap","No app needed on their phone","Works on iPhone and Android","Your handle printed on every card","Built to survive daily counter use"]
+  },
+  facebook: {
+    id:"facebook", art:"art-facebook", nameShort:"Facebook",
+    name:"Facebook Tap Card",
+    heading:"Grow your page from the counter.",
+    eyebrow:"Facebook tap cards",
+    blurb:"Customers tap the card and your Facebook business page opens straight away. Great for local shops, salons, restaurants and service businesses.",
+    short:"A tap opens your Facebook business page — ideal for local shops and service businesses.",
+    field:{ label:"Your Facebook page link", ph:"https://facebook.com/yourpage", hint:"The public link to your business page."},
+    bizLabel:"Business name",
+    sizes:["counter","wallet"],
+    designs:[
+      {id:"follow", name:"Follow Us on Facebook", desc:"Square counter card", art:"art-facebook", k:"Follow Us<br>on Facebook", s:"Tap your phone here", isNew:true},
+      {id:"wallet", name:"Tap to Follow Us",      desc:"Slim wallet card",    art:"art-wallet",   k:"Tap to<br>Follow Us", s:"Facebook"}
+    ],
+    feats:["Opens your Facebook page in one tap","No app needed on their phone","Works on iPhone and Android","Programmed with your page link and tested","Durable enough for a busy checkout"]
+  }
+};
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const money = n => "$" + n.toFixed(2);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tiersFor = v => TIERS[v] || TIERS.counter;
+const packPrice = (v,q) => { const t=tiersFor(v).find(r=>r[0]===q); return t?t[1]:tiersFor(v)[0][1]*q; };
+const unit = (v,q) => packPrice(v,q)/q;
+const savingVs1 = (v,q) => tiersFor(v)[0][1]*q - packPrice(v,q);
+const startAt = p => Math.min(...p.sizes.map(v=>tiersFor(v)[0][1]));
+const lowestUnit = p => Math.min(...p.sizes.map(v=>{const t=tiersFor(v);return t[t.length-1][1]/t[t.length-1][0];}));
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2400); }
+
+/* cart — localStorage when available, memory otherwise */
+let memCart = [];
+function getCart(){
+  try{ const r=localStorage.getItem("tapnova_cart"); return r?JSON.parse(r):[]; }catch(e){ return memCart; }
+}
+function setCart(c){
+  memCart=c;
+  try{ localStorage.setItem("tapnova_cart",JSON.stringify(c)); }catch(e){}
+  paintCount();
+}
+function paintCount(){
+  const n=getCart().reduce((s,i)=>s+i.qty,0);
+  const el=$("#cartCount"); if(el) el.textContent=n;
+}
+function cardCount(){ return getCart().reduce((s,i)=>s+i.qty,0); }
+function subtotal(){ return getCart().reduce((s,i)=>s+i.price,0); }
+function shipping(){ return cardCount()===0?0:(cardCount()>=CONFIG.freeShipThreshold?0:CONFIG.singleShipFee); }
+function total(){ return subtotal()+shipping(); }
+
+function cardArt(p,design,size,cls){
+  const d = design || p.designs[0];
+  const sq = size!=="wallet";
+  return `<div class="cardart ${d.art} ${sq?"sq":""} ${cls||""}">
+    <div class="ct">
+      ${d.stars?'<div class="stars">★★★★★</div>':''}
+      <div class="k">${d.k}</div>
+      <div class="s">${esc(d.s)}</div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   PAGES
+   ============================================================ */
+function pageHome(){
+  const p = PRODUCTS.google;
+  return `
+  <div class="hero"><div class="wrap inner">
+    <div>
+      <span class="pill">NFC tap cards · programmed for you</span>
+      <h1 style="margin:20px 0 18px">One Tap.<br><span>More Connections.</span></h1>
+      <p class="lede">Physical NFC tap cards that open your Google reviews, Instagram, TikTok or Facebook with one tap of a phone. We program every card with your link before it ships. No app. No monthly fees. Ever.</p>
+      <div class="herocta">
+        <a class="btn btn-cyan" href="#/shop">Shop tap cards →</a>
+        <a class="btn btn-ghost" href="#/how-it-works">How it works</a>
+      </div>
+      <div class="trust">
+        <div><b>Free shipping</b>on 2+ cards</div>
+        <div><b>No subscriptions</b>pay once, use forever</div>
+        <div><b>Programmed &amp; tested</b>before it ships</div>
+      </div>
+    </div>
+    <div>${cardArt(p,p.designs[0],"large","herocard")}</div>
+  </div></div>
+
+  <section class="tight"><div class="wrap">
+    <div class="grid g4">
+      ${[["No app needed","Your customer just holds their phone near the card. Nothing to download."],
+         ["Works on both","iPhone and Android, out of the box."],
+         ["Change it any time","Point the card somewhere new whenever you like — free, forever."],
+         ["Pay once","No subscription, no per-tap fee, no account to keep."]]
+        .map(([t,d])=>`<div class="card"><h3 style="font-size:1.05rem;margin-bottom:7px">${t}</h3><p class="muted" style="font-size:.9rem">${d}</p></div>`).join("")}
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="eyebrow">Shop by category</div>
+    <h2>Pick where one tap should take people.</h2>
+    <p class="lede" style="margin-top:12px">Start with one card, or save up to 53% with a multipack.</p>
+    <div class="grid g4" style="margin-top:34px">${Object.values(PRODUCTS).map(productCard).join("")}</div>
+  </div></section>
+
+  <section style="background:linear-gradient(180deg,transparent,rgba(34,211,238,.045),transparent)"><div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>No app. No typing. Just tap.</h2>
+    <p class="lede" style="margin-top:12px">Every TAPNOVA card has an NFC chip programmed with your link. Customers hold their phone near the card and your page opens instantly.</p>
+    <div class="grid g3" style="margin-top:38px">
+      <div class="step"><div class="n">01</div><h3>Tap</h3><p>Your customer holds their phone near the card. No app, no scanning, no instructions needed.</p></div>
+      <div class="step"><div class="n">02</div><h3>Connect</h3><p>Your link opens on their screen in under a second — review page, profile, menu, wherever you want them.</p></div>
+      <div class="step"><div class="n">03</div><h3>Grow</h3><p>More reviews, more followers, more repeat customers — from a card that cost you once.</p></div>
+    </div>
+    <div style="margin-top:34px"><a class="btn btn-ghost" href="#/how-it-works">Read the full guide →</a></div>
+  </div></section>
+
+  <section class="tight"><div class="wrap">
+    <div class="card" style="display:flex;gap:26px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <div style="max-width:52ch">
+        <h3 style="margin-bottom:8px">Need 25 cards or more?</h3>
+        <p class="muted" style="font-size:.94rem">Franchises, salon suites, realtor offices, gyms and events get volume pricing and matched artwork across every card.</p>
+      </div>
+      <a class="btn btn-cyan" href="#/bulk">Request bulk pricing</a>
+    </div>
+  </div></section>`;
+}
+
+function productCard(p){
+  return `<a class="pcard" href="#/p/${p.id}">
+    <div class="top">${cardArt(p,p.designs[0],p.sizes.includes("wallet")&&p.sizes.length===2?"counter":"large")}</div>
+    <div class="body">
+      <h3>${esc(p.name)}</h3>
+      <p>${esc(p.short)}</p>
+      <div class="price">From ${money(startAt(p))} <small>/ card</small></div>
+      <div class="peach">As low as ${money(lowestUnit(p))} a card in multipacks</div>
+      <div style="margin-top:16px"><span class="btn btn-ghost" style="padding:10px 18px;font-size:.88rem">Shop ${esc(p.nameShort)} →</span></div>
+    </div>
+  </a>`;
+}
+
+function pageShop(){
+  return `<section><div class="wrap">
+    <div class="eyebrow">Shop all</div>
+    <h2>NFC tap cards for every connection.</h2>
+    <p class="lede" style="margin-top:12px">Choose a card, pick a size and quantity, give us your link, and we’ll program and test it before it ships. Free shipping on 2 or more cards.</p>
+    <div class="grid g4" style="margin-top:36px">${Object.values(PRODUCTS).map(productCard).join("")}</div>
+
+    <div class="hr"></div>
+    <h3 style="margin-bottom:6px">Price guide — every card, every size</h3>
+    <p class="muted" style="font-size:.92rem">Same prices across Google, Instagram, TikTok and Facebook. You’re paying for the card size, not the platform.</p>
+    <div style="overflow-x:auto">
+      <table class="ptable">
+        <thead><tr><th>Quantity</th>
+          <th>Wallet card<br><span style="font-weight:500;text-transform:none;letter-spacing:0">3.5" × 2"</span></th>
+          <th>Counter card<br><span style="font-weight:500;text-transform:none;letter-spacing:0">3" × 3"</span></th>
+          <th>Large display<br><span style="font-weight:500;text-transform:none;letter-spacing:0">4" × 4"</span></th></tr></thead>
+        <tbody>${[1,2,3,5,10,25].map(q=>`<tr><td><b>${q} card${q>1?"s":""}</b></td>${["wallet","counter","large"].map(v=>{
+          const has=tiersFor(v).some(r=>r[0]===q);
+          if(!has) return `<td class="dim">—</td>`;
+          return `<td><b>${money(packPrice(v,q))}</b>${q>1?`<span>${money(unit(v,q))} a card</span>`:""}</td>`;
+        }).join("")}</tr>`).join("")}</tbody>
+      </table>
+    </div>
+    <p class="dim" style="font-size:.84rem;margin-top:14px">Free shipping on orders of 2 or more cards. Single-card orders ship for ${money(CONFIG.singleShipFee)}.</p>
+  </div></section>`;
+}
+
+/* ---- product detail with live state ---- */
+let PDP = { pid:null, design:0, size:null, qty:null, biz:"", link:"" };
+
+function pageProduct(pid){
+  const p = PRODUCTS[pid]; if(!p) return page404();
+  if(PDP.pid!==pid){ PDP = { pid, design:0, size:p.sizes[0], qty:tiersFor(p.sizes[0])[0][0], biz:"", link:"" }; }
+  return `<section><div class="wrap">
+    <div class="eyebrow">${esc(p.eyebrow)}</div>
+    <h2 style="max-width:18ch">${esc(p.heading)}</h2>
+    <p class="lede" style="margin-top:14px">${esc(p.blurb)}</p>
+    <div class="pdp" style="margin-top:40px">
+      <div class="sticky" id="pdpArt"></div>
+      <div id="pdpOpts"></div>
+    </div>
+    <div class="hr"></div>
+    <h3>Price guide — ${esc(p.name)}</h3>
+    <div style="overflow-x:auto"><table class="ptable">
+      <thead><tr><th>Quantity</th>${p.sizes.map(v=>`<th>${SIZES[v].name}<br><span style="font-weight:500;text-transform:none;letter-spacing:0">${SIZES[v].dim}</span></th>`).join("")}</tr></thead>
+      <tbody>${[1,2,3,5,10,25].map(q=>`<tr><td><b>${q} card${q>1?"s":""}</b></td>${p.sizes.map(v=>{
+        const has=tiersFor(v).some(r=>r[0]===q);
+        if(!has) return `<td class="dim">—</td>`;
+        return `<td><b>${money(packPrice(v,q))}</b>${q>1?`<span>${money(unit(v,q))} a card</span>`:""}</td>`;
+      }).join("")}</tr>`).join("")}</tbody>
+    </table></div>
+    <p class="dim" style="font-size:.84rem;margin-top:14px">Need more than 25? <a href="#/bulk" style="color:var(--cyan)">Request bulk pricing →</a></p>
+
+    <div class="hr"></div>
+    <h3 style="margin-bottom:18px">You might also like</h3>
+    <div class="grid g3">${Object.values(PRODUCTS).filter(x=>x.id!==pid).map(productCard).join("")}</div>
+  </div></section>`;
+}
+
+function renderPDP(){
+  const p = PRODUCTS[PDP.pid]; if(!p) return;
+  const d = p.designs[PDP.design] || p.designs[0];
+  const artEl = $("#pdpArt"), optEl = $("#pdpOpts");
+  if(!artEl||!optEl) return;
+
+  artEl.innerHTML = `${cardArt(p,d,PDP.size)}
+    <ul class="feats">${p.feats.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`;
+
+  const sizeOpts = p.sizes.map(v=>`
+    <button class="opt ${PDP.size===v?"sel":""}" onclick="setPDP('size','${v}')">
+      <span><span class="nm">${SIZES[v].name}</span><br><span class="ds">${SIZES[v].dim} — ${esc(SIZES[v].note)}</span></span>
+      <span class="pr">${money(tiersFor(v)[0][1])}</span>
+    </button>`).join("");
+
+  const designOpts = p.designs.map((dd,i)=>`
+    <button class="opt ${PDP.design===i?"sel":""}" onclick="setPDP('design',${i})">
+      <span><span class="nm">${esc(dd.name)}${dd.isNew?' <span class="tag new">New</span>':''}</span><br><span class="ds">${esc(dd.desc)}</span></span>
+    </button>`).join("");
+
+  const qtyOpts = tiersFor(PDP.size).map(([q,price])=>{
+    const sv = savingVs1(PDP.size,q), rib = BADGES[PDP.size] && BADGES[PDP.size][q];
+    return `<button class="qbtn ${PDP.qty===q?"sel":""}" onclick="setPDP('qty',${q})">
+      ${rib?`<span class="rib">${rib}</span>`:""}
+      <div class="q">${q} card${q>1?"s":""}</div>
+      <div class="t">${money(price)}</div>
+      ${q>1?`<div class="e">${money(unit(PDP.size,q))} each</div><div class="sv">Save ${money(sv)}</div>`:`<div class="e">single card</div>`}
+    </button>`;
+  }).join("");
+
+  const price = packPrice(PDP.size,PDP.qty);
+  optEl.innerHTML = `
+    <div class="opts">
+      <div class="optlabel">Design</div>${designOpts}
+      <div class="optlabel" style="margin-top:22px">Size</div>${sizeOpts}
+      <div class="optlabel" style="margin-top:22px">Quantity — save more with multipacks</div>
+      <div class="qtygrid">${qtyOpts}</div>
+
+      <div class="optlabel" style="margin-top:26px">Where should the card send people?</div>
+      <div class="field"><label>${esc(p.bizLabel)}</label>
+        <input id="fBiz" value="${esc(PDP.biz)}" placeholder="e.g. Nova Nails &amp; Spa" oninput="PDP.biz=this.value"></div>
+      <div class="field"><label>${esc(p.field.label)}</label>
+        <input id="fLink" value="${esc(PDP.link)}" placeholder="${esc(p.field.ph)}" oninput="PDP.link=this.value">
+        <div class="hint">${esc(p.field.hint)} Every card in this pack is programmed with this link.</div></div>
+
+      <div class="totalbar"><span class="muted">Total</span><span class="lg">${money(price)}</span></div>
+      <button class="btn btn-cyan btn-block" onclick="addToCart()">Add to cart · ${money(price)}</button>
+      <div class="assure">
+        <span>✓ ${cardCountHint()}</span>
+        <span>✓ Programmed &amp; tested before shipping</span>
+        <span>✓ No subscriptions or monthly fees</span>
+      </div>
+    </div>`;
+}
+function cardCountHint(){ return `Free shipping on ${CONFIG.freeShipThreshold}+ cards`; }
+
+function setPDP(k,v){
+  PDP[k]=v;
+  if(k==="size"){ const t=tiersFor(v); if(!t.some(r=>r[0]===PDP.qty)) PDP.qty=t[0][0]; }
+  if(k==="design"){ const dd=PRODUCTS[PDP.pid].designs[v];
+    if(dd.id==="wallet"&&PRODUCTS[PDP.pid].sizes.includes("wallet")){ PDP.size="wallet"; const t=tiersFor("wallet"); if(!t.some(r=>r[0]===PDP.qty)) PDP.qty=t[0][0]; } }
+  renderPDP();
+}
+
+function addToCart(){
+  const p = PRODUCTS[PDP.pid], d = p.designs[PDP.design];
+  const c = getCart();
+  c.push({
+    key: `${p.id}-${PDP.size}-${PDP.qty}`,
+    pid:p.id, pname:p.name, design:d.name, designIdx:PDP.design,
+    size:PDP.size, sizeName:SIZES[PDP.size].name, qty:PDP.qty,
+    price: packPrice(PDP.size,PDP.qty),
+    biz: PDP.biz.trim(), link: PDP.link.trim()
+  });
+  setCart(c);
+  toast(`Added — ${PDP.qty} ${SIZES[PDP.size].name.toLowerCase()}${PDP.qty>1?"s":""}`);
+}
+function removeItem(i){ const c=getCart(); c.splice(i,1); setCart(c); route(); }
+
+function pageCart(){
+  const c = getCart();
+  if(!c.length) return `<section><div class="wrap center" style="padding:40px 0">
+    <h2>Your cart is empty</h2>
+    <p class="lede" style="margin:14px auto 26px">Pick a card and we’ll program it with your link before it ships.</p>
+    <a class="btn btn-cyan" href="#/shop">Shop tap cards →</a></div></section>`;
+
+  return `<section><div class="wrap" style="max-width:860px">
+    <div class="eyebrow">Your cart</div>
+    <h2>Review your order</h2>
+    <div style="margin-top:28px">
+      ${c.map((i,idx)=>{
+        const p=PRODUCTS[i.pid], d=p.designs[i.designIdx]||p.designs[0];
+        return `<div class="lineitem">
+          <div class="thumb">${cardArt(p,d,i.size)}</div>
+          <div class="meta">
+            <h4>${esc(i.pname)}</h4>
+            <div class="sub">${esc(i.design)} · ${esc(i.sizeName)} · ${i.qty} card${i.qty>1?"s":""}</div>
+            ${i.biz?`<div class="lnk">Business: ${esc(i.biz)}</div>`:""}
+            ${i.link?`<div class="lnk">Link: ${esc(i.link)}</div>`:`<div class="lnk" style="color:var(--amber)">⚠ No link given yet — we’ll email you for it.</div>`}
+            <button class="rmv" onclick="removeItem(${idx})">Remove</button>
+          </div>
+          <div class="rt"><b>${money(i.price)}</b><br><span class="dim" style="font-size:.78rem">${money(unit(i.size,i.qty))} each</span></div>
+        </div>`;
+      }).join("")}
+    </div>
+    <div style="margin-top:22px;max-width:360px;margin-left:auto">
+      <div class="sumrow"><span class="muted">Subtotal (${cardCount()} card${cardCount()>1?"s":""})</span><span>${money(subtotal())}</span></div>
+      <div class="sumrow"><span class="muted">Shipping</span><span>${shipping()===0?'<span style="color:var(--green)">Free</span>':money(shipping())}</span></div>
+      ${shipping()>0?`<p class="dim" style="font-size:.8rem">Add one more card for free shipping.</p>`:""}
+      <div class="sumrow tot"><span>Total</span><span>${money(total())}</span></div>
+      <a class="btn btn-cyan btn-block" href="#/checkout" style="margin-top:16px">Continue to checkout →</a>
+      <a class="btn btn-ghost btn-block" href="#/shop" style="margin-top:10px">Keep shopping</a>
+    </div>
+  </div></section>`;
+}
+
+function pageCheckout(){
+  const c=getCart();
+  if(!c.length) return pageCart();
+  return `<section><div class="wrap" style="max-width:720px">
+    <div class="eyebrow">Checkout</div>
+    <h2>Where should we send them?</h2>
+    <p class="lede" style="margin-top:12px">Tell us where to ship and we’ll program your cards. You’ll get a secure payment link by email within one business day — or pay instantly if a Stripe link is set up for your items.</p>
+
+    <form id="orderForm" onsubmit="return submitOrder(event)" style="margin-top:28px">
+      <div class="grid g2">
+        <div class="field"><label>Full name *</label><input name="name" required placeholder="Jane Doe"></div>
+        <div class="field"><label>Email *</label><input name="email" type="email" required placeholder="you@business.com"></div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label>Phone</label><input name="phone" placeholder="(313) 555-0142"></div>
+        <div class="field"><label>Business name</label><input name="business" placeholder="Nova Nails &amp; Spa"></div>
+      </div>
+      <div class="field"><label>Street address *</label><input name="address" required placeholder="123 Michigan Ave"></div>
+      <div class="grid g3">
+        <div class="field"><label>City *</label><input name="city" required></div>
+        <div class="field"><label>State *</label><input name="state" required placeholder="MI"></div>
+        <div class="field"><label>ZIP *</label><input name="zip" required placeholder="48124"></div>
+      </div>
+      <div class="field"><label>Anything else we should know?</label><textarea name="notes" rows="3" placeholder="Artwork notes, deadline, where you heard about us…"></textarea></div>
+
+      <div class="card" style="margin:22px 0">
+        <h3 style="font-size:1.05rem;margin-bottom:12px">Order summary</h3>
+        ${c.map(i=>`<div class="sumrow"><span class="muted">${esc(i.pname)} · ${esc(i.sizeName)} · ${i.qty}×</span><span>${money(i.price)}</span></div>`).join("")}
+        <div class="sumrow"><span class="muted">Shipping</span><span>${shipping()===0?"Free":money(shipping())}</span></div>
+        <div class="sumrow tot"><span>Total</span><span>${money(total())}</span></div>
+      </div>
+
+      <button class="btn btn-cyan btn-block" type="submit">Place order · ${money(total())}</button>
+      ${stripeButton(c)}
+      <p class="dim" style="font-size:.82rem;margin-top:14px">We only use your details to make and ship your cards. Read our <a href="#/policy/privacy" style="color:var(--cyan)">privacy policy</a>.</p>
+    </form>
+    <div id="orderDone"></div>
+  </div></section>`;
+}
+
+function stripeButton(c){
+  const links=c.map(i=>CONFIG.stripeLinks[i.key]).filter(Boolean);
+  if(c.length===1 && links.length===1){
+    return `<a class="btn btn-primary btn-block" style="margin-top:10px" href="${esc(links[0])}">Pay now with card, Apple Pay or Google Pay →</a>`;
+  }
+  return "";
+}
+
+function submitOrder(e){
+  e.preventDefault();
+  const f=e.target, fd=new FormData(f), c=getCart();
+  const lines=c.map(i=>`• ${i.pname} — ${i.design} — ${i.sizeName} — ${i.qty} card(s) — ${money(i.price)}\n  Business: ${i.biz||"(not given)"}\n  Link: ${i.link||"(not given)"}`).join("\n");
+  const body =
+`NEW TAPNOVA ORDER
+-----------------------------------
+${lines}
+
+Subtotal: ${money(subtotal())}
+Shipping: ${shipping()===0?"Free":money(shipping())}
+TOTAL:    ${money(total())}
+
+CUSTOMER
+Name:     ${fd.get("name")}
+Email:    ${fd.get("email")}
+Phone:    ${fd.get("phone")||"-"}
+Business: ${fd.get("business")||"-"}
+Address:  ${fd.get("address")}, ${fd.get("city")}, ${fd.get("state")} ${fd.get("zip")}
+Notes:    ${fd.get("notes")||"-"}
+`;
+
+  const finish = () => {
+    setCart([]);
+    $("#orderForm").style.display="none";
+    $("#orderDone").innerHTML=`<div class="okbox" style="margin-top:10px">
+      <h3 style="margin-bottom:8px">Order received — thank you!</h3>
+      <p class="muted" style="font-size:.94rem">We’ll email <b>${esc(fd.get("email"))}</b> within one business day with a secure payment link and a proof of your card. Nothing is charged until you approve it.</p>
+      <div style="margin-top:16px"><a class="btn btn-ghost" href="#/">Back to home</a></div></div>`;
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+
+  if(CONFIG.formEndpoint){
+    fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Accept":"application/json"},body:(()=>{const d=new FormData();d.append("subject","New TAPNOVA order");d.append("email",fd.get("email"));d.append("message",body);return d;})()})
+      .then(finish).catch(()=>{ window.location.href=mailto("New TAPNOVA order",body); finish(); });
+  }else{
+    window.location.href = mailto("New TAPNOVA order", body);
+    finish();
+  }
+  return false;
+}
+function mailto(subject,body){ return `mailto:${CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; }
+
+function pageHow(){
+  return `<section><div class="wrap" style="max-width:820px">
+    <div class="eyebrow">How it works</div>
+    <h2>No app. No typing. Just tap.</h2>
+    <p class="lede" style="margin-top:14px">Every TAPNOVA card holds a tiny NFC chip — the same technology your phone uses to pay at a checkout. We write your link onto that chip before the card ships.</p>
+    <div class="grid g3" style="margin-top:38px">
+      <div class="step"><div class="n">01</div><h3>You tell us the link</h3><p>Your Google review page, Instagram profile, TikTok, Facebook page — anywhere you want people to land.</p></div>
+      <div class="step"><div class="n">02</div><h3>We program and test it</h3><p>Every single card is written, tapped and checked on a real phone before it goes in the envelope.</p></div>
+      <div class="step"><div class="n">03</div><h3>You put it where people are</h3><p>By the register, on the table, in your wallet. They tap, your page opens, you grow.</p></div>
+    </div>
+    <div class="hr"></div>
+    <h3 style="margin-bottom:14px">What your customer actually does</h3>
+    <ol class="muted" style="padding-left:22px;font-size:.96rem">
+      <li style="margin-bottom:9px">Holds the top of their phone near the card — about an inch away.</li>
+      <li style="margin-bottom:9px">A small banner appears on their screen.</li>
+      <li style="margin-bottom:9px">They tap it, and your page opens. That’s it.</li>
+    </ol>
+    <div class="notice" style="margin-top:24px"><b>Older phone, or NFC switched off?</b> Ask us to add a QR code to the back of your card at no extra cost — just mention it in the order notes.</div>
+    <div class="hr"></div>
+    <h3 style="margin-bottom:10px">Where our customers put them</h3>
+    <div class="grid g2" style="margin-top:14px">
+      ${[["Restaurants &amp; cafés","On the table or by the register, so a good meal turns into a 5-star review before they leave."],
+         ["Salons &amp; barbers","At the mirror or checkout — the moment they love the result is the moment to ask."],
+         ["Realtors","In the wallet and at open houses, opening your listings or your review page."],
+         ["Gyms &amp; studios","At the front desk, growing your Instagram with every check-in."],
+         ["Auto shops &amp; trades","On the counter and in the van, so finished jobs become reviews."],
+         ["Events &amp; pop-ups","On the table at markets and shows, turning browsers into followers."]]
+        .map(([t,d])=>`<div class="card"><h3 style="font-size:1.03rem;margin-bottom:6px">${t}</h3><p class="muted" style="font-size:.9rem">${d}</p></div>`).join("")}
+    </div>
+    <div style="margin-top:32px"><a class="btn btn-cyan" href="#/shop">Shop tap cards →</a></div>
+  </div></section>`;
+}
+
+const FAQS=[
+  ["Do my customers need an app?","No. NFC reading is built into iPhone and Android. They hold their phone near the card and a banner pops up — nothing to download, nothing to sign up for."],
+  ["Will it work on an iPhone?","Yes. Every iPhone from the XR onwards reads NFC tags automatically with the screen on. Older iPhones can use the camera and a QR code, which we’ll add free on request."],
+  ["Is there a monthly fee?","No. You pay once for the card. There is no subscription, no per-tap charge and no account to maintain."],
+  ["Can I change where the card points later?","Yes, free, for as long as you own the card. Email us the new link and we’ll send you instructions, or post the cards back and we’ll rewrite them."],
+  ["How long until I get my cards?","Cards are programmed and shipped within 1–2 business days. Standard US shipping usually arrives in 3–5 business days after that."],
+  ["What if I don’t know my Google review link?","Leave it blank at checkout. We’ll find it from your business name and email you to confirm before anything is printed."],
+  ["Can you put my logo on the card?","Yes — add it in the order notes and we’ll send you a proof before printing. Custom artwork is included on orders of 10 or more."],
+  ["Do the cards wear out?","The NFC chip has no battery and no moving parts. The cards are waterproof PVC built for daily counter use."],
+  ["Can I order more than 25?","Yes. Use the bulk request form and we’ll send volume pricing, usually within a few hours."],
+  ["What if a card doesn’t work?","Tell us within 30 days and we’ll replace it, no questions asked. Every card is tested before it ships, so it’s rare."]
+];
+function pageFaq(){
+  return `<section><div class="wrap" style="max-width:800px">
+    <div class="eyebrow">FAQ</div>
+    <h2>Questions, answered.</h2>
+    <div style="margin-top:30px">${FAQS.map(([q,a])=>`<details><summary>${q}</summary><div class="ans">${a}</div></details>`).join("")}</div>
+    <div class="card" style="margin-top:30px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <div><h3 style="font-size:1.05rem;margin-bottom:5px">Still stuck?</h3><p class="muted" style="font-size:.92rem">We usually reply the same day.</p></div>
+      <a class="btn btn-cyan" href="#/contact">Contact us</a>
+    </div>
+  </div></section>`;
+}
+
+function pageContact(){
+  return `<section><div class="wrap" style="max-width:660px">
+    <div class="eyebrow">Contact</div>
+    <h2>Talk to a human.</h2>
+    <p class="lede" style="margin-top:12px">Questions about artwork, bulk orders or an order you’ve already placed — send it over and we’ll get back to you, usually the same day.</p>
+    <form onsubmit="return submitContact(event)" style="margin-top:28px" id="contactForm">
+      <div class="grid g2">
+        <div class="field"><label>Name *</label><input name="name" required></div>
+        <div class="field"><label>Email *</label><input name="email" type="email" required></div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label>Phone</label><input name="phone"></div>
+        <div class="field"><label>What's it about?</label>
+          <select name="topic"><option>General question</option><option>Bulk / volume order</option><option>Artwork or custom design</option><option>An order I placed</option><option>Something isn't working</option></select></div>
+      </div>
+      <div class="field"><label>Message *</label><textarea name="message" rows="5" required></textarea></div>
+      <button class="btn btn-cyan btn-block" type="submit">Send message</button>
+    </form>
+    <div id="contactDone"></div>
+    <p class="muted" style="margin-top:24px;font-size:.92rem">Or email us directly at <a href="mailto:${CONFIG.email}" style="color:var(--cyan)">${CONFIG.email}</a></p>
+  </div></section>`;
+}
+function submitContact(e){
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const body=`Name: ${fd.get("name")}\nEmail: ${fd.get("email")}\nPhone: ${fd.get("phone")||"-"}\nTopic: ${fd.get("topic")}\n\n${fd.get("message")}`;
+  const done=()=>{ $("#contactForm").style.display="none";
+    $("#contactDone").innerHTML=`<div class="okbox"><h3 style="margin-bottom:6px">Message sent</h3><p class="muted" style="font-size:.93rem">Thanks — we’ll reply to ${esc(fd.get("email"))} shortly.</p></div>`; };
+  if(CONFIG.formEndpoint){
+    fetch(CONFIG.formEndpoint,{method:"POST",headers:{Accept:"application/json"},body:fd}).then(done).catch(()=>{location.href=mailto("TAPNOVA website message",body);done();});
+  } else { location.href=mailto("TAPNOVA website message",body); done(); }
+  return false;
+}
+
+function pageBulk(){
+  return `<section><div class="wrap" style="max-width:660px">
+    <div class="eyebrow">Bulk &amp; volume</div>
+    <h2>25 cards or more.</h2>
+    <p class="lede" style="margin-top:12px">Franchises, salon suites, realtor offices, gyms, events and resellers. Volume pricing, matched artwork across every card, and one contact who knows your account.</p>
+    <form onsubmit="return submitContact(event)" style="margin-top:28px" id="contactForm">
+      <div class="grid g2">
+        <div class="field"><label>Name *</label><input name="name" required></div>
+        <div class="field"><label>Email *</label><input name="email" type="email" required></div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label>Business *</label><input name="phone" required placeholder="Company name"></div>
+        <div class="field"><label>Roughly how many cards?</label>
+          <select name="topic"><option>25–49 cards</option><option>50–99 cards</option><option>100–249 cards</option><option>250+ cards</option></select></div>
+      </div>
+      <div class="field"><label>What do you need? *</label><textarea name="message" rows="4" required placeholder="Card type, sizes, artwork, deadline…"></textarea></div>
+      <button class="btn btn-cyan btn-block" type="submit">Request pricing</button>
+    </form>
+    <div id="contactDone"></div>
+  </div></section>`;
+}
+
+function pageTrack(){
+  return `<section><div class="wrap" style="max-width:620px">
+    <div class="eyebrow">Track your order</div>
+    <h2>Where are my cards?</h2>
+    <p class="lede" style="margin-top:12px">Enter the email you ordered with and we’ll send your latest status and tracking number.</p>
+    <form onsubmit="return submitContact(event)" style="margin-top:26px" id="contactForm">
+      <input type="hidden" name="topic" value="Order status request">
+      <input type="hidden" name="phone" value="">
+      <div class="field"><label>Name *</label><input name="name" required></div>
+      <div class="field"><label>Order email *</label><input name="email" type="email" required></div>
+      <div class="field"><label>Order number if you have it</label><textarea name="message" rows="2" placeholder="TAP-000000"></textarea></div>
+      <button class="btn btn-cyan btn-block" type="submit">Check my order</button>
+    </form>
+    <div id="contactDone"></div>
+    <div class="notice" style="margin-top:24px">Most orders ship within 1–2 business days and arrive 3–5 business days later.</div>
+  </div></section>`;
+}
+
+const POLICIES = {
+  shipping:["Shipping","<p>Orders are programmed, tested and shipped within <b>1–2 business days</b>. Standard US shipping typically arrives 3–5 business days after dispatch.</p><p><b>Free shipping</b> on every order of 2 or more cards. Single-card orders ship for a flat $3.95.</p><p>We ship across the United States. For international orders, contact us first for a quote.</p><p>If your tracking hasn’t updated in 5 business days, email us and we’ll chase it or resend.</p>"],
+  returns:["Returns &amp; replacements","<p>Every card is tested on a real phone before it ships. If a card doesn’t work, tell us within <b>30 days</b> and we’ll replace it free — no questions asked.</p><p>Because each card is programmed with your personal link, we can’t resell returned cards, so we don’t accept change-of-mind returns on programmed orders. If you ordered the wrong size, contact us within 7 days of delivery and we’ll work something out.</p><p>Damaged in transit? Send a photo and we’ll ship a replacement the same day.</p>"],
+  privacy:["Privacy","<p>We collect only what we need to make and ship your cards: your name, email, phone, shipping address, business name and the link you want the card to open.</p><p>We don’t sell or rent your information. We don’t send marketing email unless you ask us to.</p><p>Payment is handled by our payment processor — we never see or store your full card number.</p><p>Want your details deleted? Email us and we’ll remove them within 30 days.</p>"],
+  terms:["Terms","<p>By ordering from TAPNOVA you confirm that you own, or are authorised to use, the link and any artwork you give us.</p><p>Cards are sold as physical products. The link on a card can be changed free at any time by contacting us.</p><p>We are not affiliated with, endorsed by or sponsored by Google, Instagram, TikTok or Facebook. Those names are used only to describe what our cards open, and remain the trademarks of their respective owners.</p><p>Our liability is limited to the amount you paid for the cards in question.</p>"]
+};
+function pagePolicy(k){
+  const p=POLICIES[k]; if(!p) return page404();
+  return `<section><div class="wrap" style="max-width:720px">
+    <div class="eyebrow">Policies</div><h2>${p[0]}</h2>
+    <div class="muted" style="margin-top:20px;font-size:.97rem;display:flex;flex-direction:column;gap:14px">${p[1]}</div>
+    <div style="margin-top:30px"><a class="btn btn-ghost" href="#/contact">Questions? Contact us</a></div>
+  </div></section>`;
+}
+
+function page404(){
+  return `<section><div class="wrap center" style="padding:60px 0">
+    <h1>404</h1><p class="lede" style="margin:14px auto 26px">That page doesn’t exist.</p>
+    <a class="btn btn-cyan" href="#/">Back home</a></div></section>`;
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+function route(){
+  const h = (location.hash||"#/").replace(/^#/,"");
+  const parts = h.split("/").filter(Boolean);
+  let html;
+  if(parts.length===0) html=pageHome();
+  else if(parts[0]==="shop") html=pageShop();
+  else if(parts[0]==="p") html=pageProduct(parts[1]);
+  else if(parts[0]==="cart") html=pageCart();
+  else if(parts[0]==="checkout") html=pageCheckout();
+  else if(parts[0]==="how-it-works") html=pageHow();
+  else if(parts[0]==="faq") html=pageFaq();
+  else if(parts[0]==="contact") html=pageContact();
+  else if(parts[0]==="bulk") html=pageBulk();
+  else if(parts[0]==="track") html=pageTrack();
+  else if(parts[0]==="policy") html=pagePolicy(parts[1]);
+  else html=page404();
+
+  $("#main").innerHTML=html;
+  if(parts[0]==="p") renderPDP();
+  document.querySelectorAll("nav.links a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));
+  document.getElementById("nav").classList.remove("open");
+  paintCount();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+document.getElementById("yr").textContent=new Date().getFullYear();
+route();
+</script>
+</body>
+</html>
