@@ -9,6 +9,9 @@
 <meta property="og:description" content="NFC tap cards programmed with your link. More reviews, more followers, one tap at a time." />
 <meta property="og:type" content="website" />
 <meta name="theme-color" content="#07090E" />
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="images/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -119,6 +122,10 @@ section.tight{padding:48px 0}
 .cardart .s{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;opacity:.78;margin-top:8px}
 .cardart .stars{font-size:1.1rem;letter-spacing:3px;color:#FBBF24;margin-bottom:9px}
 .cardart:after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,255,255,.17),transparent 42%)}
+.cardart-photo{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.5);background:#fff}
+.cardart-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .top .cardart-photo{max-width:300px;margin:0 auto}
+#pdpArt .cardart-photo{max-width:400px;margin:0 auto}
 .art-google{background:linear-gradient(145deg,#10243F,#071626)}
 .art-instagram{background:linear-gradient(140deg,#4B2360,#A32A6B 52%,#E4603A)}
 .art-tiktok{background:linear-gradient(140deg,#0C1016,#111A22)}
@@ -343,6 +350,16 @@ const SIZES = {
   large:   { name:"Large display", dim:'4" × 4"',   note:"Biggest display card — easy to spot from across the room." }
 };
 
+const PHOTOS = {
+  "google-appreciate":"images/google-appreciate.webp",
+  "google-reviewus":"images/google-review-us.webp",
+  "google-thanks":"images/google-black.webp",
+  "instagram-follow":"images/instagram-counter.webp",
+  "instagram-taptofollow":"images/instagram-tap.webp",
+  "tiktok-counter":"images/tiktok-counter.webp",
+  "tiktok-wallet":"images/tiktok-tap.webp"
+};
+
 const PRODUCTS = {
   google: {
     id:"google", art:"art-google", nameShort:"Google reviews",
@@ -431,6 +448,8 @@ function total(){ return subtotal()+shipping(); }
 
 function cardArt(p,design,size,cls){
   const d = design || p.designs[0];
+  const photo = PHOTOS[p.id+"-"+d.id];
+  if(photo) return `<div class="cardart-photo ${cls||""}"><img src="${photo}" alt="${esc(d.name)}" loading="lazy"></div>`;
   const sq = size!=="wallet";
   return `<div class="cardart ${d.art} ${sq?"sq":""} ${cls||""}">
     <div class="ct">
