@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TAPNOVA — One Tap. More Connections. | NFC Tap Cards</title>
-<meta name="description" content="Physical NFC tap cards that open your Google reviews, Instagram, TikTok or Facebook with one tap of a phone. Programmed for you. No app, no monthly fees." />
+<meta name="description" content="Physical NFC tap cards that open your Google reviews, Instagram or TikTok with one tap of a phone. Programmed for you. No app, no monthly fees." />
 <meta property="og:title" content="TAPNOVA — One Tap. More Connections." />
 <meta property="og:description" content="NFC tap cards programmed with your link. More reviews, more followers, one tap at a time." />
 <meta property="og:type" content="website" />
@@ -248,7 +248,6 @@ footer a:hover{color:var(--cyan)}
       <a href="#/p/google">Google reviews</a>
       <a href="#/p/instagram">Instagram</a>
       <a href="#/p/tiktok">TikTok</a>
-      <a href="#/p/facebook">Facebook</a>
       <a href="#/how-it-works">How it works</a>
       <a href="#/faq">FAQ</a>
     </nav>
@@ -275,7 +274,6 @@ footer a:hover{color:var(--cyan)}
           <li><a href="#/p/google">Google review cards</a></li>
           <li><a href="#/p/instagram">Instagram cards</a></li>
           <li><a href="#/p/tiktok">TikTok cards</a></li>
-          <li><a href="#/p/facebook">Facebook cards</a></li>
           <li><a href="#/shop">All products</a></li>
         </ul>
       </div>
@@ -301,7 +299,7 @@ footer a:hover{color:var(--cyan)}
     </div>
     <div class="fbot">
       <span>© <span id="yr"></span> TAPNOVA. All rights reserved.</span>
-      <span>Google, Instagram, TikTok and Facebook are trademarks of their respective owners. TAPNOVA is not affiliated with them.</span>
+      <span>Google, Instagram and TikTok are trademarks of their respective owners. TAPNOVA is not affiliated with them.</span>
     </div>
   </div>
 </footer>
@@ -394,22 +392,6 @@ const PRODUCTS = {
       {id:"wallet",  name:"Wallet Card",  desc:"Slim pocket-size card",             art:"art-wallet", k:"Tap to<br>Follow", s:"TikTok"}
     ],
     feats:["Opens your TikTok profile in one tap","No app needed on their phone","Works on iPhone and Android","Your handle printed on every card","Built to survive daily counter use"]
-  },
-  facebook: {
-    id:"facebook", art:"art-facebook", nameShort:"Facebook",
-    name:"Facebook Tap Card",
-    heading:"Grow your page from the counter.",
-    eyebrow:"Facebook tap cards",
-    blurb:"Customers tap the card and your Facebook business page opens straight away. Great for local shops, salons, restaurants and service businesses.",
-    short:"A tap opens your Facebook business page — ideal for local shops and service businesses.",
-    field:{ label:"Your Facebook page link", ph:"https://facebook.com/yourpage", hint:"The public link to your business page."},
-    bizLabel:"Business name",
-    sizes:["counter","wallet"],
-    designs:[
-      {id:"follow", name:"Follow Us on Facebook", desc:"Square counter card", art:"art-facebook", k:"Follow Us<br>on Facebook", s:"Tap your phone here", isNew:true},
-      {id:"wallet", name:"Tap to Follow Us",      desc:"Slim wallet card",    art:"art-wallet",   k:"Tap to<br>Follow Us", s:"Facebook"}
-    ],
-    feats:["Opens your Facebook page in one tap","No app needed on their phone","Works on iPhone and Android","Programmed with your page link and tested","Durable enough for a busy checkout"]
   }
 };
 
@@ -469,7 +451,7 @@ function pageHome(){
     <div>
       <span class="pill">NFC tap cards · programmed for you</span>
       <h1 style="margin:20px 0 18px">One Tap.<br><span>More Connections.</span></h1>
-      <p class="lede">Physical NFC tap cards that open your Google reviews, Instagram, TikTok or Facebook with one tap of a phone. We program every card with your link before it ships. No app. No monthly fees. Ever.</p>
+      <p class="lede">Physical NFC tap cards that open your Google reviews, Instagram or TikTok with one tap of a phone. We program every card with your link before it ships. No app. No monthly fees. Ever.</p>
       <div class="herocta">
         <a class="btn btn-cyan" href="#/shop">Shop tap cards →</a>
         <a class="btn btn-ghost" href="#/how-it-works">How it works</a>
@@ -545,7 +527,7 @@ function pageShop(){
 
     <div class="hr"></div>
     <h3 style="margin-bottom:6px">Price guide — every card, every size</h3>
-    <p class="muted" style="font-size:.92rem">Same prices across Google, Instagram, TikTok and Facebook. You’re paying for the card size, not the platform.</p>
+    <p class="muted" style="font-size:.92rem">Same prices across Google, Instagram and TikTok. You’re paying for the card size, not the platform.</p>
     <div style="overflow-x:auto">
       <table class="ptable">
         <thead><tr><th>Quantity</th>
@@ -808,7 +790,7 @@ function pageHow(){
     <h2>No app. No typing. Just tap.</h2>
     <p class="lede" style="margin-top:14px">Every TAPNOVA card holds a tiny NFC chip — the same technology your phone uses to pay at a checkout. We write your link onto that chip before the card ships.</p>
     <div class="grid g3" style="margin-top:38px">
-      <div class="step"><div class="n">01</div><h3>You tell us the link</h3><p>Your Google review page, Instagram profile, TikTok, Facebook page — anywhere you want people to land.</p></div>
+      <div class="step"><div class="n">01</div><h3>You tell us the link</h3><p>Your Google review page, Instagram profile, TikTok — anywhere you want people to land.</p></div>
       <div class="step"><div class="n">02</div><h3>We program and test it</h3><p>Every single card is written, tapped and checked on a real phone before it goes in the envelope.</p></div>
       <div class="step"><div class="n">03</div><h3>You put it where people are</h3><p>By the register, on the table, in your wallet. They tap, your page opens, you grow.</p></div>
     </div>
@@ -937,7 +919,7 @@ const POLICIES = {
   shipping:["Shipping","<p>Orders are programmed, tested and shipped within <b>1–2 business days</b>. Standard US shipping typically arrives 3–5 business days after dispatch.</p><p><b>Free shipping</b> on every order of 2 or more cards. Single-card orders ship for a flat $3.95.</p><p>We ship across the United States. For international orders, contact us first for a quote.</p><p>If your tracking hasn’t updated in 5 business days, email us and we’ll chase it or resend.</p>"],
   returns:["Returns &amp; replacements","<p>Every card is tested on a real phone before it ships. If a card doesn’t work, tell us within <b>30 days</b> and we’ll replace it free — no questions asked.</p><p>Because each card is programmed with your personal link, we can’t resell returned cards, so we don’t accept change-of-mind returns on programmed orders. If you ordered the wrong size, contact us within 7 days of delivery and we’ll work something out.</p><p>Damaged in transit? Send a photo and we’ll ship a replacement the same day.</p>"],
   privacy:["Privacy","<p>We collect only what we need to make and ship your cards: your name, email, phone, shipping address, business name and the link you want the card to open.</p><p>We don’t sell or rent your information. We don’t send marketing email unless you ask us to.</p><p>Payment is handled by our payment processor — we never see or store your full card number.</p><p>Want your details deleted? Email us and we’ll remove them within 30 days.</p>"],
-  terms:["Terms","<p>By ordering from TAPNOVA you confirm that you own, or are authorised to use, the link and any artwork you give us.</p><p>Cards are sold as physical products. The link on a card can be changed free at any time by contacting us.</p><p>We are not affiliated with, endorsed by or sponsored by Google, Instagram, TikTok or Facebook. Those names are used only to describe what our cards open, and remain the trademarks of their respective owners.</p><p>Our liability is limited to the amount you paid for the cards in question.</p>"]
+  terms:["Terms","<p>By ordering from TAPNOVA you confirm that you own, or are authorised to use, the link and any artwork you give us.</p><p>Cards are sold as physical products. The link on a card can be changed free at any time by contacting us.</p><p>We are not affiliated with, endorsed by or sponsored by Google, Instagram or TikTok. Those names are used only to describe what our cards open, and remain the trademarks of their respective owners.</p><p>Our liability is limited to the amount you paid for the cards in question.</p>"]
 };
 function pagePolicy(k){
   const p=POLICIES[k]; if(!p) return page404();
