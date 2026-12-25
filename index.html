@@ -126,6 +126,12 @@ section.tight{padding:48px 0}
 .cardart-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .pcard .top .cardart-photo{max-width:300px;margin:0 auto}
 #pdpArt .cardart-photo{max-width:400px;margin:0 auto}
+.gal{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}
+.gal figure{margin:0;border-radius:16px;overflow:hidden;background:#0b1424;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal .sq{aspect-ratio:1/1}
+.gal .tall{aspect-ratio:3/4}
+@media(min-width:720px){.gal{grid-template-columns:repeat(4,1fr)}}
 .art-google{background:linear-gradient(145deg,#10243F,#071626)}
 .art-instagram{background:linear-gradient(140deg,#4B2360,#A32A6B 52%,#E4603A)}
 .art-tiktok{background:linear-gradient(140deg,#0C1016,#111A22)}
@@ -499,6 +505,25 @@ function pageHome(){
     <h2>Pick where one tap should take people.</h2>
     <p class="lede" style="margin-top:12px">Start with one card, or save up to 53% with a multipack.</p>
     <div class="grid g4" style="margin-top:34px">${Object.values(PRODUCTS).map(productCard).join("")}</div>
+  </div></section>
+
+  <section class="tight"><div class="wrap">
+    <div class="eyebrow">In use</div>
+    <h2>Cards in use.</h2>
+    <div class="gal" style="margin-top:30px">
+      <figure class="sq"><img src="images/gallery/card-google-review.webp" alt="Google review NFC tap card" loading="lazy"></figure>
+      <figure class="sq"><img src="images/gallery/card-instagram-red.webp" alt="Instagram NFC tap card" loading="lazy"></figure>
+      <figure class="sq"><img src="images/gallery/card-tiktok-black.webp" alt="TikTok NFC tap card" loading="lazy"></figure>
+      <figure class="sq"><img src="images/gallery/card-instagram-glass.webp" alt="Instagram follow card" loading="lazy"></figure>
+      <figure class="sq"><img src="images/gallery/card-google-appreciate.webp" alt="Google review card, tap to rate your experience" loading="lazy"></figure>
+      <figure class="sq"><img src="images/gallery/card-tiktok-follow.webp" alt="TikTok follow card" loading="lazy"></figure>
+      <figure class="sq"><img src="images/gallery/card-google-blue.webp" alt="Review us on Google card" loading="lazy"></figure>
+      <figure class="tall"><img src="images/gallery/scene-the-tap.webp" alt="Customer holding a phone up at the counter" loading="lazy"></figure>
+      <figure class="tall"><img src="images/gallery/scene-apron-tap.webp" alt="Stylist holding a TAPNOVA card in an apron" loading="lazy"></figure>
+      <figure class="tall"><img src="images/gallery/scene-card-lineup.webp" alt="Google, Instagram and TikTok cards side by side" loading="lazy"></figure>
+      <figure class="tall"><img src="images/gallery/scene-how-it-works.webp" alt="Phone screen showing a review request after a tap" loading="lazy"></figure>
+      <figure class="tall"><img src="images/gallery/scene-salon-payoff.webp" alt="Customer walking away from the salon counter" loading="lazy"></figure>
+    </div>
   </div></section>
 
   <section style="background:linear-gradient(180deg,transparent,rgba(34,211,238,.045),transparent)"><div class="wrap">
